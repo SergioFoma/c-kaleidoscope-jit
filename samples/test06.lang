@@ -1,5 +1,5 @@
 n = input();
-total = 0;
+float total = -1.2;
 
 while (n > 0) {
   total = total + n * (n - 1);

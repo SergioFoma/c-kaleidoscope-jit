@@ -1,7 +1,7 @@
-counter = 3;
+float counter = 3.0;
 
 while (counter > 0) {
-  if (counter <= 2) {
+  if (counter <= 2.3) {
     print(counter);
   }
   counter = counter - 1;

@@ -1,4 +1,4 @@
-value_1 = -42;
+int value_1 = -42;
 input_value = input();
 
 print (value_1);

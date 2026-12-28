@@ -2,32 +2,51 @@
 
 %define api.value.type variant    // include c++ type
 %define api.value.automove        // automatic wrapper std::move()
-%define api.token.constructor     //
+%define api.token.constructor
+%define parse.error verbose       // detailed report
+
+%locations
 
 %code requires {
-  #include <ast.hpp>
   #include <iostream>
   #include <string>
+  #include "ast.hpp"
+
+  namespace driver { class Driver; }
 }
 
 %code provides {
-  yy::parser::symbol_type yylex();
+  namespace yy {
+    parser::symbol_type yylex(driver::Driver& driver);
+  }
 }
 
-%parse-param { std::unique_ptr<ast::AstNode>& root };  // add field in constructor
+%code {
+  #include "driver.hpp"
 
+  yy::parser::symbol_type yy::yylex(driver::Driver& driver) {
+    return driver.next_symbol();
+  }
+}
+
+%parse-param { class driver::Driver& driver }
+%parse-param { std::unique_ptr<ast::AstNode>& root } // add field in parser constructor
+%lex-param { driver::Driver& driver } // add parameter in yylex()
+
+%token SEMICOLON ";"
 %token EQ "=="
 %token LT "<"
 %token LTE "<="
 %token GT ">"
 %token GTE ">="
 %token ASSIGNMENT "="
-%token <int> NUM
+%token <int> INT_NUM
+%token <float> FLOAT_NUM
 %token <std::string> VAR
 %token INPUT "input()"
 %token PRINT "print"
-%token ADD "+"
-%token SUB "-"
+%token PLUS "+"
+%token MINUS "-"
 %token MUL "*"
 %token DIV "/"
 %token IF "if"
@@ -36,16 +55,17 @@
 %token CLOSE_R_BRACKET ")"
 %token OPEN_C_BRACKET "{"
 %token CLOSE_C_BRACKET "}"
+%token INT "int"
+%token FLOAT "float"
 
 %nterm <std::unique_ptr<ast::BlockNode>> program
 %nterm <std::unique_ptr<ast::ExprNode>> expr
-%nterm <std::unique_ptr<ast::PrExprNode>> pr_expr
 %nterm <std::unique_ptr<ast::StmtNode>> stmt
 %nterm <std::unique_ptr<ast::BlockNode>> block
 %nterm <std::unique_ptr<ast::ArithNode>> arith
 %nterm <std::unique_ptr<ast::TermNode>> term
+%nterm <std::unique_ptr<ast::UnaryNode>> unary
 %nterm <std::unique_ptr<ast::AtomNode>> atom
-%nterm <std::unique_ptr<ast::NumNode>> num
 %nterm <std::unique_ptr<ast::VarNode>> var
 
 %%
@@ -68,8 +88,22 @@ expr:
 stmt:
   "if" "(" expr ")" "{" block "}" { $$ = std::make_unique<ast::IfNode>($3, $6); }
   | "while" "(" expr ")" "{" block "}" { $$ = std::make_unique<ast::WhileNode>($3, $6); }
-  | "print" "(" expr ")" { $$ = std::make_unique<ast::PrintNode>($3); }
-  | var "=" expr { $$ = std::make_unique<ast::AssignmentNode>($1, $3); }
+  | "print" "(" expr ")" ";" { $$ = std::make_unique<ast::PrintNode>($3); }
+  | var "=" expr ";" { $$ = std::make_unique<ast::AssignmentNode>($1, $3); }
+  | "int" var ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kInt,
+                                                            $2,
+                                                            ast::DeclType::kDecl); }
+  | "int" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kInt,
+                                                                     $2,
+                                                                     ast::DeclType::kDef,
+                                                                     $4); }
+  | "float" var ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kFloat,
+                                                               $2,
+                                                               ast::DeclType::kDecl); }
+  | "float" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kFloat,
+                                                                       $2,
+                                                                       ast::DeclType::kDef,
+                                                                       $4); }
 
 arith:
   arith "+" term { $$ = std::make_unique<ast::AddNode>($1, $3); }
@@ -77,29 +111,29 @@ arith:
   | term { $$ = $1; }
 
 term:
-  term "*" atom { $$ = std::make_unique<ast::MulNode>($1, $3); }
-  | term "/" atom { $$ = std::make_unique<ast::DivNode>($1, $3); }
+  term "*" unary { $$ = std::make_unique<ast::MulNode>($1, $3); }
+  | term "/" unary { $$ = std::make_unique<ast::DivNode>($1, $3); }
+  | unary { $$ = $1; }
+
+unary:
+  "-" atom { $$ = std::make_unique<ast::MinusNode>($2); }
+  | "+" atom { $$ = std::make_unique<ast::PlusNode>($2); }
   | atom { $$ = $1; }
 
 atom:
-  pr_expr { $$ = $1; }
-  | num { $$ = $1; }
-  | var { $$ = $1; }
+ "(" expr ")" { $$ = std::make_unique<ast::PrExprNode>($2); }
+  | INT_NUM { $$ = std::make_unique<ast::IntNumNode>($1); }
+  | FLOAT_NUM { $$ = std::make_unique<ast::FloatNumNode>($1); }
   | INPUT { $$ = std::make_unique<ast::InputNode>(); }
-
-pr_expr:
-  "(" expr ")" { $$ = std::make_unique<ast::PrExprNode>($2); }
-
-num:
-  NUM { $$ = std::make_unique<ast::NumNode>($1); }
+  | var { $$ = $1; }
 
 var:
   VAR { $$ = std::make_unique<ast::VarNode>($1); }
 
 %%
 
-void yy::parser::error(const std::string& msg) {
-  std::cout << "error: " << msg << '\n';
+void yy::parser::error(const location_type& loc, const std::string& msg) {
+  driver.LogError(loc, msg);
 }
 
 

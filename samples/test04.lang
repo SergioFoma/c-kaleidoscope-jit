@@ -1,5 +1,5 @@
-left = 10;
-right = 20;
+int left = 10;
+int right = 20;
 
 if (left == right) {
   print(0);

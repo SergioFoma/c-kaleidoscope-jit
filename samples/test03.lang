@@ -1,2 +1,2 @@
-result = (2 + 3) * (10 - 4) / 2;
+int result = (2 + 3) * (10 - 4) / 2;
 print (result);

@@ -1,7 +1,7 @@
 
 N = input();
 
-a = 1; b = 0;
+int a = 1; int b = 0;
 while (N > 0)
 {
   tmp = a;

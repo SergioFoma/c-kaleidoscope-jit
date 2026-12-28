@@ -1,0 +1,10 @@
+add_library(dumper OBJECT)
+
+target_sources(dumper
+  PUBLIC
+    FILE_SET CXX_MODULES
+    FILES
+      ast_dumper.cppm
+)
+
+target_link_libraries(dumper PUBLIC frontend)
