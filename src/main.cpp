@@ -1,3 +1,4 @@
+#include <CLI/CLI.hpp>
 #include <iostream>
 #include <fstream>
 
@@ -8,12 +9,18 @@ import ast_dumper;
 import file_management;
 import exceptions;
 
-int main(int arc, char** argv) try {
+int main(int argc, char** argv) try {
+  std::string input_path;
 
-  std::ifstream stream = file_manager::OpenStream(argv[1]);
+  CLI::App app("c-kaleidoscope");
+  argv = app.ensure_utf8(argv);
+  app.add_option("-f,--input_file,input_file", input_path, "The input code file")
+                ->required();
+  CLI11_PARSE(app, argc, argv);
+  
+  std::ifstream stream = file_manager::OpenStream(input_path);
 
   driver::Driver driver{stream};
-
   int error_code = driver.Parse();
   if (error_code) {
     std::cout << "driver has error!\n";
@@ -23,7 +30,6 @@ int main(int arc, char** argv) try {
   std::unique_ptr<ast::AstNode> root = driver.TakeAst();
 
   visitor::AstDumper ast_dumper;
-
   root->Accept(ast_dumper);
 
   return 0;
