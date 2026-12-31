@@ -9,6 +9,8 @@ class ArithNode;
 class TermNode;
 class UnaryNode;
 class AtomNode;
+class StmtList;
+class ProgramNode;
 class BlockNode;
 class EqNode;
 class LtNode;

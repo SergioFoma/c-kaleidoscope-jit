@@ -28,7 +28,7 @@ class Driver {
   }
 
   void LogError(const yy::parser::location_type& loc, const std::string& msg) {
-    ostream_ << msg << '\n' << loc << "\n\n";
+    ostream_ << loc << ": " << msg << '\n';
   }
 
  private:

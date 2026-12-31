@@ -4,15 +4,12 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "visitor.hpp"
+#include "types.hpp"
 
 namespace ast {
-
-enum class VarType {
-  kInt,
-  kFloat
-};
 
 enum class DeclType {
   kDecl,
@@ -60,29 +57,59 @@ class UnaryNode: public TermNode {};
 class AtomNode: public UnaryNode {};
 
 /*
- * Class for blocks: {}
- * When BlockNode have only stmt, right is nullptr
-*/
-class BlockNode: public AstNode {
+ * Basic class for statements lists
+ */
+class StmtList {
  public:
-  BlockNode(std::unique_ptr<StmtNode> left, std::unique_ptr<BlockNode> right)
-    : left_(std::move(left)), right_(std::move(right)) {}
+  StmtList() = default;
+  
+  explicit StmtList(std::vector<std::unique_ptr<StmtNode>> statements)
+    : statements_(std::move(statements)) {}
+
+  explicit StmtList(std::unique_ptr<StmtList> stmt_list)
+    : statements_(std::move(stmt_list->statements_)) {}
+
+  void AddStmt(std::unique_ptr<StmtNode> stmt) {
+    statements_.push_back(std::move(stmt));
+  }
+    
+  std::vector<StmtNode*> GetStatements() const {
+    std::vector<StmtNode*> stmt_ptr(statements_.size());
+
+    for (size_t ind = 0; ind < statements_.size(); ++ind) {
+      stmt_ptr[ind] = statements_[ind].get();
+    }
+
+    return stmt_ptr;
+  }
+ private:
+   std::vector<std::unique_ptr<StmtNode>> statements_;
+};
+
+/*
+ * Class for program: StmtList
+ */
+class ProgramNode: public AstNode, public StmtList {
+ public:
+   explicit ProgramNode(std::unique_ptr<ast::StmtList> stmt_list)
+    : StmtList(std::move(stmt_list)) {}
 
   void Accept(const visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
+};
 
-  const StmtNode& GetStmt() const & {
-    return *left_;
+/*
+ * Class for blocks: { StmtList }
+*/
+class BlockNode: public StmtNode, public StmtList {
+ public:
+   explicit BlockNode(std::unique_ptr<ast::StmtList> stmt_list)
+    : StmtList(std::move(stmt_list)) {}
+
+  void Accept(const visitor::Visitor& visitor) const override {
+    visitor.Visit(*this);
   }
-
-  const BlockNode* GetBlock() const {
-    return right_.get();
-  }
-
- private:
-  std::unique_ptr<StmtNode> left_;
-  std::unique_ptr<BlockNode> right_;
 };
 
 // ================================ Expressions ===============================
@@ -487,7 +514,7 @@ class AssignmentNode: public StmtNode {
 
 class VarDeclNode: public StmtNode {
  public:
-  VarDeclNode(VarType type, std::unique_ptr<VarNode> var,
+  VarDeclNode(types::VarType type, std::unique_ptr<VarNode> var,
               DeclType decl_type, std::unique_ptr<ExprNode> expr = nullptr)
     : type_(type), var_(std::move(var)), decl_type_(decl_type), expr_(std::move(expr)) {}
 
@@ -497,8 +524,8 @@ class VarDeclNode: public StmtNode {
 
   std::string_view GetVarType() const {
     switch(type_) {
-      case VarType::kFloat : return "float";
-      case VarType::kInt   : return "int";
+      case types::VarType::kFloat : return "float";
+      case types::VarType::kInt   : return "int";
       default: break;
     }
     std::unreachable();
@@ -522,7 +549,7 @@ class VarDeclNode: public StmtNode {
   }
 
  private:
-  VarType type_;
+  types::VarType type_;
   std::unique_ptr<VarNode> var_;
   DeclType decl_type_ = DeclType::kDecl;
   std::unique_ptr<ExprNode> expr_;

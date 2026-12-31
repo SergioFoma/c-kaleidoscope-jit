@@ -2,6 +2,8 @@ add_subdirectory(exceptions)
 
 add_subdirectory(file_management)
 
+add_subdirectory(symbol_table)
+
 add_subdirectory(frontend)
 
 add_subdirectory(dumper)
@@ -21,4 +23,4 @@ FetchContent_MakeAvailable(cli11)
 
 add_executable(main)
 target_sources(main PRIVATE main.cpp)
-target_link_libraries(main PRIVATE CLI11::CLI11 frontend exceptions file_management dumper)
+target_link_libraries(main PRIVATE CLI11::CLI11 frontend exceptions file_management dumper symtab)

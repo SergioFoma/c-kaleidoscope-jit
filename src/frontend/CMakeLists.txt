@@ -11,9 +11,12 @@ add_library(frontend OBJECT
 )
 
 target_include_directories(frontend PUBLIC
-  ${CMAKE_CURRENT_SOURCE_DIR}   # ast.hpp
+  ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_CURRENT_BINARY_DIR}   # parse.tab.hh
   ${FLEX_INCLUDE_DIRS}
+  ../common
 )
+
+target_link_libraries(frontend PUBLIC symtab)
 
 

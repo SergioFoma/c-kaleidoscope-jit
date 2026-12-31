@@ -58,10 +58,10 @@
 %token INT "int"
 %token FLOAT "float"
 
-%nterm <std::unique_ptr<ast::BlockNode>> program
+%nterm <std::unique_ptr<ast::StmtList>> stmt_list
+%nterm <std::unique_ptr<ast::BlockNode>> block
 %nterm <std::unique_ptr<ast::ExprNode>> expr
 %nterm <std::unique_ptr<ast::StmtNode>> stmt
-%nterm <std::unique_ptr<ast::BlockNode>> block
 %nterm <std::unique_ptr<ast::ArithNode>> arith
 %nterm <std::unique_ptr<ast::TermNode>> term
 %nterm <std::unique_ptr<ast::UnaryNode>> unary
@@ -71,11 +71,17 @@
 %%
 
 program:
-  block { root = $1; }
+  stmt_list { root = std::make_unique<ast::ProgramNode>($1); }
 
+stmt_list:
+  %empty { $$ = std::make_unique<ast::StmtList>(); }
+  | stmt_list stmt {
+    $$ = $1;
+    $$->AddStmt($2);
+  }
+  
 block:
-  %empty { $$ = nullptr; }
-  | stmt block { $$ = std::make_unique<ast::BlockNode>($1, $2); }
+  "{" stmt_list "}" { $$ = std::make_unique<ast::BlockNode>($2); }
 
 expr:
   arith "==" arith { $$ = std::make_unique<ast::EqNode>($1, $3); }
@@ -86,21 +92,22 @@ expr:
   | arith { $$ = $1; }
 
 stmt:
-  "if" "(" expr ")" "{" block "}" { $$ = std::make_unique<ast::IfNode>($3, $6); }
-  | "while" "(" expr ")" "{" block "}" { $$ = std::make_unique<ast::WhileNode>($3, $6); }
+  "if" "(" expr ")" block { $$ = std::make_unique<ast::IfNode>($3, $5); }
+  | "while" "(" expr ")" block { $$ = std::make_unique<ast::WhileNode>($3, $5); }
   | "print" "(" expr ")" ";" { $$ = std::make_unique<ast::PrintNode>($3); }
   | var "=" expr ";" { $$ = std::make_unique<ast::AssignmentNode>($1, $3); }
-  | "int" var ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kInt,
+  | block { $$ = $1; }
+  | "int" var ";" { $$ = std::make_unique<ast::VarDeclNode>(types::VarType::kInt,
                                                             $2,
                                                             ast::DeclType::kDecl); }
-  | "int" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kInt,
+  | "int" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(types::VarType::kInt,
                                                                      $2,
                                                                      ast::DeclType::kDef,
                                                                      $4); }
-  | "float" var ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kFloat,
+  | "float" var ";" { $$ = std::make_unique<ast::VarDeclNode>(types::VarType::kFloat,
                                                                $2,
                                                                ast::DeclType::kDecl); }
-  | "float" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(ast::VarType::kFloat,
+  | "float" var "=" expr ";" { $$ = std::make_unique<ast::VarDeclNode>(types::VarType::kFloat,
                                                                        $2,
                                                                        ast::DeclType::kDef,
                                                                        $4); }

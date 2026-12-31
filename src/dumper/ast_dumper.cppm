@@ -15,14 +15,21 @@ using VarValue = std::variant<int, float>;
 
 export class AstDumper: public Visitor {
 
+  void Visit(const ast::ProgramNode& node) const override {
+    
+    for (auto node: node.GetStatements()) {
+      node->Accept(*this);
+    }
+  }
+  
   void Visit(const ast::BlockNode& node) const override {
-    std::cout << "stmt in block: ";
-    node.GetStmt().Accept(*this);
-    std::cout << '\n';
 
-    auto block_ptr = node.GetBlock();
-    if (block_ptr) {
-      block_ptr->Accept(*this);
+    std::cout << "BlockNode:\n";
+    
+    for (auto node: node.GetStatements()) {
+      std::cout << "\t\t";
+      node->Accept(*this);
+      std::cout << '\n';
     }
   }
 
@@ -122,7 +129,7 @@ export class AstDumper: public Visitor {
     node.GetExpr().Accept(*this);
     std::cout << ") {\n";
     node.GetBlock().Accept(*this);
-    std::cout << "}";
+    std::cout << "}\n";
   }
 
   void Visit(const ast::WhileNode& node) const override {
@@ -130,13 +137,13 @@ export class AstDumper: public Visitor {
     node.GetExpr().Accept(*this);
     std::cout << ") {\n";
     node.GetBlock().Accept(*this);
-    std::cout << "}";
+    std::cout << "}\n";
   }
 
   void Visit(const ast::PrintNode& node) const override {
     std::cout << "print(";
     node.GetExpr().Accept(*this);
-    std::cout << ");";
+    std::cout << ");\n";
   }
 
   void Visit(const ast::AssignmentNode& node) const override {

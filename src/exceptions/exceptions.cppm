@@ -9,7 +9,7 @@ export module exceptions;
 
 namespace exception {
 
-export class KaleidoscopeError : public std::runtime_error {
+export class KaleidoscopeError: public std::runtime_error {
  public:
   const std::source_location& GetLocation() const { return location_; };
 
@@ -21,14 +21,14 @@ export class KaleidoscopeError : public std::runtime_error {
   std::source_location location_;
 };
 
-export class FileError : public KaleidoscopeError {
+export class FileError: public KaleidoscopeError {
  public:
   explicit FileError(const char* message, std::source_location location =
                                               std::source_location::current())
       : KaleidoscopeError(message, std::move(location)) {}
 };
 
-export class EnvError : public KaleidoscopeError {
+export class EnvError: public KaleidoscopeError {
  public:
   explicit EnvError(const char* message, std::source_location location =
                                               std::source_location::current())

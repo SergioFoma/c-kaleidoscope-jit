@@ -9,6 +9,8 @@ namespace visitor {
 class Visitor {
  public:
 
+  virtual void Visit(const ast::ProgramNode& node) const = 0;
+   
   virtual void Visit(const ast::BlockNode& node) const = 0;
 
   virtual void Visit(const ast::EqNode& node) const = 0;
