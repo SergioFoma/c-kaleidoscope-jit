@@ -1,5 +1,5 @@
 int value_1 = -42;
-input_value = input();
+float input_value = input();
 
 print (value_1);
 print (input_value);

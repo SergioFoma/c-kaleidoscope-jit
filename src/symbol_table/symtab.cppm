@@ -13,16 +13,7 @@ module;
 
 export module symtab;
 
-import exceptions;
-
 namespace symtab {
-
-struct VarData {
-  std::string_view name;
-  types::VarType type;
-
-  bool operator==(const VarData& other) const = default;
-};
 
 struct Hash {
   using is_transparent = void;
@@ -57,7 +48,7 @@ class Scope {
    std::unordered_map<std::string, VarData, Hash, std::equal_to<>> map_;
 };
 
-class Environment {
+export class Environment {
  public:
   Environment(): frames_(1) {} // create a global scope
 

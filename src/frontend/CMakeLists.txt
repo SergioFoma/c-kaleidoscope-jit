@@ -17,6 +17,6 @@ target_include_directories(frontend PUBLIC
   ../common
 )
 
-target_link_libraries(frontend PUBLIC symtab)
+target_link_libraries(frontend PUBLIC symtab exceptions)
 
 

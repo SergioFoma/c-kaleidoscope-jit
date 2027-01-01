@@ -6,4 +6,3 @@ target_sources(symtab
       symtab.cppm
 )
 target_include_directories(symtab PUBLIC ../common)
-target_link_libraries(symtab PUBLIC exceptions)

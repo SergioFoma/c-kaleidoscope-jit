@@ -28,9 +28,9 @@ export class FileError: public KaleidoscopeError {
       : KaleidoscopeError(message, std::move(location)) {}
 };
 
-export class EnvError: public KaleidoscopeError {
+export class SemaError: public KaleidoscopeError {
  public:
-  explicit EnvError(const char* message, std::source_location location =
+  explicit SemaError(const char* message, std::source_location location =
                                               std::source_location::current())
       : KaleidoscopeError(message, std::move(location)) {}
 };

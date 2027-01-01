@@ -1,4 +1,4 @@
-n = input();
+int n = input();
 float total = -1.2;
 
 while (n > 0) {

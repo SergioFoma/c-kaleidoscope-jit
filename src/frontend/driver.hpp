@@ -5,6 +5,7 @@
 
 #include "lexer.hpp"
 #include "ast.hpp"
+#include "sema.hpp"
 
 namespace driver {
 
@@ -13,10 +14,19 @@ class Driver {
   Driver(std::istream& istream = std::cin, std::ostream& ostream = std::cout)
     : lexer_{*this, istream, ostream}, ostream_(ostream) {}
 
-  int Parse() {
+  int ExecuteAnalysis() {
     yy::parser parser(*this, root_);
 
-    return parser.parse();
+    int error_code = 0;
+    if (error_code = parser.parse()) {
+      return error_code;
+    }
+
+    visitor::Sema sema;
+
+    root_->Accept(sema);
+
+    return error_code;
   }
 
   yy::parser::symbol_type next_symbol() {

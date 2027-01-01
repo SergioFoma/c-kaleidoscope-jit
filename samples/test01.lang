@@ -1,5 +1,5 @@
-
-N = input();
+int tmp;
+float N = input();
 
 int a = 1; int b = 0;
 while (N > 0)

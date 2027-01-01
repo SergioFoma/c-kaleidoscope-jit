@@ -23,7 +23,7 @@ class AstNode {
  public:
   virtual ~AstNode() = default;
 
-  virtual void Accept(const visitor::Visitor& visitor) const = 0;
+  virtual void Accept(visitor::Visitor& visitor) const = 0;
 };
 
 /**
@@ -94,7 +94,7 @@ class ProgramNode: public AstNode, public StmtList {
    explicit ProgramNode(std::unique_ptr<ast::StmtList> stmt_list)
     : StmtList(std::move(stmt_list)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 };
@@ -107,7 +107,7 @@ class BlockNode: public StmtNode, public StmtList {
    explicit BlockNode(std::unique_ptr<ast::StmtList> stmt_list)
     : StmtList(std::move(stmt_list)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 };
@@ -119,7 +119,7 @@ class EqNode: public ExprNode {
   EqNode(std::unique_ptr<ArithNode> left, std::unique_ptr<ArithNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -141,7 +141,7 @@ class LtNode: public ExprNode {
   LtNode(std::unique_ptr<ArithNode> left, std::unique_ptr<ArithNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -163,7 +163,7 @@ class LteNode: public ExprNode {
   LteNode(std::unique_ptr<ArithNode> left, std::unique_ptr<ArithNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -185,7 +185,7 @@ class GtNode: public ExprNode {
   GtNode(std::unique_ptr<ArithNode> left, std::unique_ptr<ArithNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -207,7 +207,7 @@ class GteNode: public ExprNode {
   GteNode(std::unique_ptr<ArithNode> left, std::unique_ptr<ArithNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -231,7 +231,7 @@ class MinusNode: public UnaryNode {
   MinusNode(std::unique_ptr<UnaryNode> unary)
     : unary_(std::move(unary)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -248,7 +248,7 @@ class PlusNode: public UnaryNode {
   PlusNode(std::unique_ptr<UnaryNode> unary)
     : unary_(std::move(unary)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -267,7 +267,7 @@ class PrExprNode: public AtomNode {
   PrExprNode(std::unique_ptr<ExprNode> expr)
     : expr_(std::move(expr)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -283,7 +283,7 @@ class IntNumNode: public AtomNode {
  public:
   IntNumNode(int val) : val_(val) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -299,7 +299,7 @@ class FloatNumNode: public AtomNode {
  public:
   FloatNumNode(float val) : val_(val) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -316,7 +316,7 @@ class VarNode: public AtomNode {
   VarNode(std::string name)
     : name_(std::move(name)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -330,7 +330,7 @@ class VarNode: public AtomNode {
 
 class InputNode: public AtomNode {
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 };
@@ -342,7 +342,7 @@ class AddNode: public ArithNode {
   AddNode(std::unique_ptr<ArithNode> left, std::unique_ptr<TermNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -364,7 +364,7 @@ class SubNode: public ArithNode {
   SubNode(std::unique_ptr<ArithNode> left, std::unique_ptr<TermNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -388,7 +388,7 @@ class MulNode: public TermNode {
   MulNode(std::unique_ptr<TermNode> left, std::unique_ptr<UnaryNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -410,7 +410,7 @@ class DivNode: public TermNode {
   DivNode(std::unique_ptr<TermNode> left, std::unique_ptr<UnaryNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -434,7 +434,7 @@ class IfNode: public StmtNode {
   IfNode(std::unique_ptr<ExprNode> left, std::unique_ptr<BlockNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -456,7 +456,7 @@ class WhileNode: public StmtNode {
   WhileNode(std::unique_ptr<ExprNode> left, std::unique_ptr<BlockNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -478,7 +478,7 @@ class PrintNode: public StmtNode {
   PrintNode(std::unique_ptr<ExprNode> arg):
     arg_(std::move(arg)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -495,7 +495,7 @@ class AssignmentNode: public StmtNode {
   AssignmentNode(std::unique_ptr<VarNode> left, std::unique_ptr<ExprNode> right)
     : left_(std::move(left)), right_(std::move(right)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
@@ -518,17 +518,21 @@ class VarDeclNode: public StmtNode {
               DeclType decl_type, std::unique_ptr<ExprNode> expr = nullptr)
     : type_(type), var_(std::move(var)), decl_type_(decl_type), expr_(std::move(expr)) {}
 
-  void Accept(const visitor::Visitor& visitor) const override {
+  void Accept(visitor::Visitor& visitor) const override {
     visitor.Visit(*this);
   }
 
-  std::string_view GetVarType() const {
+  std::string_view GetStrVarType() const {
     switch(type_) {
       case types::VarType::kFloat : return "float";
       case types::VarType::kInt   : return "int";
       default: break;
     }
     std::unreachable();
+  }
+
+  types::VarType GetVarType() const {
+    return type_;
   }
 
   const VarNode& GetVar() const & {
@@ -544,8 +548,8 @@ class VarDeclNode: public StmtNode {
     std::unreachable();
   }
 
-  const ExprNode& GetExpr() const & {
-    return *expr_;
+  const ExprNode* GetExpr() const & {
+    return expr_.get();
   }
 
  private:

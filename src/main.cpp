@@ -21,7 +21,7 @@ int main(int argc, char** argv) try {
   std::ifstream stream = file_manager::OpenStream(input_path);
 
   driver::Driver driver{stream};
-  int error_code = driver.Parse();
+  int error_code = driver.ExecuteAnalysis();
   if (error_code) {
     std::cout << "driver has error!\n";
     return error_code;
